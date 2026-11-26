@@ -1,0 +1,18 @@
+# Local configuration and secrets
+/config/local.php
+/.env
+
+# Logs and runtime uploads
+/logs/*.log
+!/logs/.gitkeep
+/storage/donors/*
+!/storage/donors/.gitkeep
+/storage/licences/*
+!/storage/licences/.gitkeep
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+/.vscode/
+/.idea/

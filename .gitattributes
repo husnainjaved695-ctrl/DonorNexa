@@ -1,0 +1,13 @@
+# Normalize line endings across Windows/Linux and improve GitHub language stats
+* text=auto eol=lf
+
+*.php text eol=lf linguist-language=PHP
+*.sql text eol=lf linguist-language=SQL
+*.css text eol=lf linguist-language=CSS
+*.js text eol=lf linguist-language=JavaScript
+*.md text eol=lf
+*.htaccess text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
