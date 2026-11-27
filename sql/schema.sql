@@ -83,6 +83,13 @@ CREATE TABLE IF NOT EXISTS remember_tokens (
     CONSTRAINT fk_remember_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS php_sessions (
+    id VARCHAR(128) PRIMARY KEY,
+    payload MEDIUMBLOB NOT NULL,
+    expires_at INT UNSIGNED NOT NULL,
+    KEY idx_php_sessions_expires (expires_at)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS blood_requests (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     hospital_id BIGINT UNSIGNED NOT NULL,
