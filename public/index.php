@@ -1,20 +1,24 @@
 <?php
 declare(strict_types=1);
 
+if (parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) === '/favicon.ico') {
+    http_response_code(204);
+    exit;
+}
+
 require dirname(__DIR__) . '/config/app.php';
 require APP_ROOT . '/src/Core/Autoloader.php';
 \DonorNexa\Core\Autoloader::register();
 
-$logDirectory = APP_ROOT . '/logs';
-if (getenv('VERCEL') || (is_dir($logDirectory) ? !is_writable($logDirectory) : !is_writable(APP_ROOT))) {
-    $logDirectory = sys_get_temp_dir() . '/donornexa-logs';
-}
-if (!is_dir($logDirectory)) {
-    @mkdir($logDirectory, 0750, true);
-}
 ini_set('log_errors', '1');
-if (is_dir($logDirectory) && is_writable($logDirectory)) {
-    ini_set('error_log', $logDirectory . '/error.log');
+if (!getenv('VERCEL')) {
+    $logDirectory = APP_ROOT . '/logs';
+    if (!is_dir($logDirectory) && is_writable(APP_ROOT)) {
+        @mkdir($logDirectory, 0750, true);
+    }
+    if (is_dir($logDirectory) && is_writable($logDirectory)) {
+        ini_set('error_log', $logDirectory . '/error.log');
+    }
 }
 
 $page = (string) ($_GET['page'] ?? 'home');

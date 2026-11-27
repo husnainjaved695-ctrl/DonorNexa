@@ -30,11 +30,12 @@ final class UploadService
                 : 'Upload a PDF licence document.');
         }
 
+        $baseStorage = storage_root();
         if ($kind === 'photo') {
-            $directory = APP_ROOT . '/storage/donors';
+            $directory = $baseStorage . '/donors';
             $relativeDirectory = 'storage/donors';
         } else {
-            $directory = APP_ROOT . '/storage/licences';
+            $directory = $baseStorage . '/licences';
             $relativeDirectory = 'storage/licences';
         }
         if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {

@@ -35,19 +35,24 @@ final class AuthController extends BaseController
 
     public function login(): void
     {
-        verify_csrf();
-        $email = filter_var(trim((string) ($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
-        $password = (string) ($_POST['password'] ?? '');
-        if (!$email || $password === '') {
-            throw new ValidationException('Enter a valid email address and password.');
-        }
+        try {
+            verify_csrf();
+            $email = filter_var(trim((string) ($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+            $password = (string) ($_POST['password'] ?? '');
+            if (!$email || $password === '') {
+                throw new ValidationException('Enter a valid email address and password.');
+            }
 
-        $account = $this->users->findByEmail($email);
-        if (!$account || !(new User())->verifyPassword($password, $account['password_hash'])) {
-            throw new ValidationException('That email and password combination was not found.');
-        }
-        if ($account['status'] !== 'active' && !($account['role'] === 'hospital' && $account['status'] === 'pending')) {
-            throw new ValidationException('This account is currently ' . $account['status'] . '. Contact support if you believe this is a mistake.');
+            $account = $this->users->findByEmail($email);
+            if (!$account || !(new User())->verifyPassword($password, $account['password_hash'])) {
+                throw new ValidationException('That email and password combination was not found.');
+            }
+            if ($account['status'] !== 'active' && !($account['role'] === 'hospital' && $account['status'] === 'pending')) {
+                throw new ValidationException('This account is currently ' . $account['status'] . '. Contact support if you believe this is a mistake.');
+            }
+        } catch (ValidationException $exception) {
+            flash('error', $exception->getMessage());
+            redirect('login');
         }
 
         Session::regenerate();

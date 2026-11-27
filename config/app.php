@@ -21,6 +21,34 @@ function is_https_request(): bool
     return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
 }
 
+function storage_root(): string
+{
+    $default = APP_ROOT . '/storage';
+    if (!getenv('VERCEL') && (is_dir($default) ? is_writable($default) : is_writable(APP_ROOT))) {
+        return $default;
+    }
+
+    return sys_get_temp_dir() . '/donornexa-storage';
+}
+
+function resolve_storage_path(?string $relativePath, string $folder): string|false
+{
+    if (!$relativePath) {
+        return false;
+    }
+
+    $subPath = str_starts_with($relativePath, 'storage/')
+        ? substr($relativePath, strlen('storage/'))
+        : $relativePath;
+    $directory = realpath(storage_root() . '/' . $folder);
+    $filePath = realpath(storage_root() . '/' . $subPath);
+    if (!$directory || !$filePath || !str_starts_with($filePath, $directory . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
+        return false;
+    }
+
+    return $filePath;
+}
+
 date_default_timezone_set(APP_TIMEZONE);
 
 require_once APP_ROOT . '/src/Core/Session.php';

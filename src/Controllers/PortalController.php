@@ -237,11 +237,8 @@ final class PortalController extends BaseController
         $statement = $this->db->prepare('SELECT photo FROM donors WHERE user_id = :id');
         $statement->execute(['id' => $user['id']]);
         $relativePath = $statement->fetchColumn();
-        $photoDirectory = realpath(APP_ROOT . '/storage/donors');
-        $filePath = $relativePath ? realpath(APP_ROOT . '/' . $relativePath) : false;
-        if (!$photoDirectory || !$filePath
-            || !str_starts_with($filePath, $photoDirectory . DIRECTORY_SEPARATOR)
-            || !is_file($filePath)) {
+        $filePath = resolve_storage_path(is_string($relativePath) ? $relativePath : null, 'donors');
+        if (!$filePath) {
             throw new ValidationException('Profile photo not found.', 404);
         }
 

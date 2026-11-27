@@ -336,11 +336,8 @@ final class AdminController extends BaseController
         $statement = $this->db->prepare('SELECT licence_file FROM hospitals WHERE user_id = :id');
         $statement->execute(['id' => $userId]);
         $relativePath = $statement->fetchColumn();
-        $licenceDirectory = realpath(APP_ROOT . '/storage/licences');
-        $filePath = $relativePath ? realpath(APP_ROOT . '/' . $relativePath) : false;
-        if (!$licenceDirectory || !$filePath
-            || !str_starts_with($filePath, $licenceDirectory . DIRECTORY_SEPARATOR)
-            || !is_file($filePath)) {
+        $filePath = resolve_storage_path(is_string($relativePath) ? $relativePath : null, 'licences');
+        if (!$filePath) {
             throw new ValidationException('This hospital has no accessible licence document.', 404);
         }
 
