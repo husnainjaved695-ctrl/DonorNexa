@@ -15,7 +15,8 @@ final class Autoloader
 
             $relative = substr($class, strlen($prefix));
             $baseDirectory = dirname(__DIR__);
-            if (str_starts_with($relative, 'Config\\')) {
+            $isConfig = str_starts_with($relative, 'Config\\');
+            if ($isConfig) {
                 $baseDirectory = dirname($baseDirectory) . '/config';
                 $relative = substr($relative, strlen('Config\\'));
             }
@@ -23,6 +24,14 @@ final class Autoloader
             $file = $baseDirectory . '/' . str_replace('\\', '/', $relative) . '.php';
             if (is_file($file)) {
                 require $file;
+                return;
+            }
+
+            if ($isConfig) {
+                $lowercaseFile = $baseDirectory . '/' . strtolower(str_replace('\\', '/', $relative)) . '.php';
+                if (is_file($lowercaseFile)) {
+                    require $lowercaseFile;
+                }
             }
         });
     }
