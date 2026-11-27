@@ -6,11 +6,16 @@ require APP_ROOT . '/src/Core/Autoloader.php';
 \DonorNexa\Core\Autoloader::register();
 
 $logDirectory = APP_ROOT . '/logs';
+if (getenv('VERCEL') || (is_dir($logDirectory) ? !is_writable($logDirectory) : !is_writable(APP_ROOT))) {
+    $logDirectory = sys_get_temp_dir() . '/donornexa-logs';
+}
 if (!is_dir($logDirectory)) {
-    mkdir($logDirectory, 0750, true);
+    @mkdir($logDirectory, 0750, true);
 }
 ini_set('log_errors', '1');
-ini_set('error_log', $logDirectory . '/error.log');
+if (is_dir($logDirectory) && is_writable($logDirectory)) {
+    ini_set('error_log', $logDirectory . '/error.log');
+}
 
 $page = (string) ($_GET['page'] ?? 'home');
 $isApi = isset($_GET['api']);

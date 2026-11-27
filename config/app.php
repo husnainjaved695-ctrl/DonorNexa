@@ -5,11 +5,21 @@ use DonorNexa\Core\Session;
 
 define('APP_NAME', 'DonorNexa');
 define('APP_ROOT', dirname(__DIR__));
-define(
-    'APP_URL',
-    rtrim((string) (getenv('APP_URL') ?: ('/' . trim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/'))), '/')
-);
+$appUrlEnv = getenv('APP_URL');
+$detectedAppUrl = $appUrlEnv !== false && $appUrlEnv !== ''
+    ? $appUrlEnv
+    : (getenv('VERCEL') ? '' : ('/' . trim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/')));
+define('APP_URL', rtrim((string) $detectedAppUrl, '/'));
 define('APP_TIMEZONE', 'Asia/Karachi');
+
+function is_https_request(): bool
+{
+    if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        return true;
+    }
+
+    return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
 
 date_default_timezone_set(APP_TIMEZONE);
 

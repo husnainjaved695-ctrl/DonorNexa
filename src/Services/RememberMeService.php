@@ -96,7 +96,9 @@ final class RememberMeService
         setcookie(self::COOKIE_NAME, $value, [
             'expires' => $expires,
             'path' => is_string($cookiePath) && $cookiePath !== '' ? rtrim($cookiePath, '/') : '/',
-            'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => function_exists('is_https_request')
+                ? is_https_request()
+                : (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
