@@ -51,6 +51,11 @@ final class AuthController extends BaseController
                 throw new ValidationException('This account is currently ' . $account['status'] . '. Contact support if you believe this is a mistake.');
             }
         } catch (ValidationException $exception) {
+            error_log(sprintf(
+                '[DonorNexa] Login rejected for "%s": %s',
+                trim((string) ($_POST['email'] ?? '')),
+                $exception->getMessage()
+            ));
             flash('error', $exception->getMessage());
             redirect('login');
         }
