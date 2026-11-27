@@ -404,6 +404,9 @@ final class PortalController extends BaseController
                 'INSERT INTO donations (match_id, units, verified_by) VALUES (:match_id, 1, :verified_by)'
             )->execute(['match_id' => $matchId, 'verified_by' => $user['id']]);
             $donationId = (int) $this->db->lastInsertId();
+            $this->db->prepare(
+                'UPDATE donors SET last_donation_date = CURDATE(), is_available = 0 WHERE user_id = :donor_id'
+            )->execute(['donor_id' => $match['donor_id']]);
             $fulfilled = (int) $request['units_fulfilled'] + 1;
             $reserved = max(0, (int) $request['units_reserved'] - 1);
             $status = $request['status'] === 'expired'
